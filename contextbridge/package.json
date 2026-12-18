@@ -1,0 +1,28 @@
+{
+  "name": "contextbridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gives AI coding agents the business context behind a Jira work item, and checks their plans and diffs against it. A Forge app with Rovo MCP tools.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "forge lint",
+    "check": "npm run typecheck && npm test && npm run lint",
+    "show": "vite-node scripts/show.ts"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.0",
+    "typescript": "^5.7.0",
+    "vite-node": "^3.2.4",
+    "vitest": "^3.2.7"
+  }
+}

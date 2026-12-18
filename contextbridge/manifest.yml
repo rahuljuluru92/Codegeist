@@ -1,0 +1,118 @@
+modules:
+  rovo:mcp:
+    - key: contextbridge-mcp
+      name: ContextBridge
+      tools:
+        - get-work-context
+        - check-implementation
+        - record-decision
+
+  action:
+    - key: get-work-context
+      name: Get work context
+      function: get-work-context-fn
+      actionVerb: GET
+      description: Call before planning or changing code for a Jira work item. Returns its acceptance criteria (AC-n), decisions (D-n, newer wins), requirements from parent and linked items (R-n), out-of-scope items, open blockers and conflicts.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example PROJ-123. A branch name or
+            Jira URL that contains the key also works.
+
+    - key: check-implementation
+      name: Check implementation
+      function: check-implementation-fn
+      actionVerb: GET
+      description: Checks an implementation plan or git diff against a Jira work item's current acceptance criteria and decisions. Reports missing, partial or contradicted criteria and broken decisions, with file and line. Run it before you say the work is done.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example PROJ-123.
+        implementation:
+          title: Plan or diff
+          type: string
+          required: true
+          description: Your implementation plan as text, or the full output of git diff
+            for your change. Include new files (run git add -N first) and tests.
+
+    - key: record-decision
+      name: Record decision
+      function: record-decision-fn
+      actionVerb: CREATE
+      description: Records a decision made while implementing a Jira work item as a Jira decision in a comment on it, so the team and later agents see it. Use it only for a decision the user has confirmed.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example PROJ-123.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: One sentence that states what was decided, for example
+            "Store lockout state in Redis, not in memory."
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: Why it was decided, in one or two sentences.
+
+  jira:projectPage:
+    - key: contextbridge-project-page
+      resource: project-page
+      resolver:
+        function: resolver
+      render: native
+      title: ContextBridge
+
+  jira:issueContext:
+    - key: contextbridge-issue-context
+      resource: issue-panel
+      resolver:
+        function: resolver
+      render: native
+      title: ContextBridge
+      label: Agent context
+      description: What a coding agent learns about this work item from ContextBridge,
+        and a check for implementation plans and diffs.
+
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: get-work-context-fn
+      handler: mcp/actions.getWorkContext
+    - key: check-implementation-fn
+      handler: mcp/actions.checkWork
+    - key: record-decision-fn
+      handler: mcp/actions.recordDecision
+
+resources:
+  - key: project-page
+    path: src/frontend/project-page.tsx
+  - key: issue-panel
+    path: src/frontend/issue-panel.tsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/749269a2-f8c2-4539-adc1-f128336be9a8
+  rovo:
+    tag: cbridge
+    description: Jira context for coding agents (criteria, decisions, conflicts) and a check for plans and diffs
+    keywords:
+      - acceptance-criteria
+      - decisions
+      - diff-check

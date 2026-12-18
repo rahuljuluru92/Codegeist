@@ -1,0 +1,68 @@
+diff --git a/src/auth/audit.ts b/src/auth/audit.ts
+index 404bf68..6c25510 100644
+--- a/src/auth/audit.ts
++++ b/src/auth/audit.ts
+@@ -1,4 +1,4 @@
+-export type AuditEventType = 'SIGN_IN_SUCCEEDED' | 'SIGN_IN_FAILED';
++export type AuditEventType = 'SIGN_IN_SUCCEEDED' | 'SIGN_IN_FAILED' | 'ACCOUNT_LOCKED';
+ 
+ export interface AuditEvent {
+   type: AuditEventType;
+diff --git a/src/auth/lockout.ts b/src/auth/lockout.ts
+new file mode 100644
+index 0000000..b93350c
+--- /dev/null
++++ b/src/auth/lockout.ts
+@@ -0,0 +1,27 @@
++import { auditLog } from './audit';
++
++export const MAX_FAILED_ATTEMPTS = 5;
++export const LOCKOUT_MINUTES = 30;
++
++const state = new Map<string, { failures: number; lockedUntil?: number }>();
++
++export function isLocked(accountId: string, now = Date.now()): boolean {
++  const s = state.get(accountId);
++  return !!s?.lockedUntil && s.lockedUntil > now;
++}
++
++export function recordFailure(accountId: string, now = Date.now()): void {
++  const s = state.get(accountId) ?? { failures: 0 };
++  if (s.lockedUntil && s.lockedUntil <= now) { s.lockedUntil = undefined; s.failures = 0; }
++  s.failures += 1;
++  if (s.failures >= MAX_FAILED_ATTEMPTS) {
++    s.lockedUntil = now + LOCKOUT_MINUTES * 60_000;
++    s.failures = 0;
++    auditLog.record({ type: 'ACCOUNT_LOCKED', accountId, at: new Date(now).toISOString() });
++  }
++  state.set(accountId, s);
++}
++
++export function resetFailures(accountId: string): void {
++  state.delete(accountId);
++}
+diff --git a/src/auth/signin.ts b/src/auth/signin.ts
+index ea10826..acafb6b 100644
+--- a/src/auth/signin.ts
++++ b/src/auth/signin.ts
+@@ -1,5 +1,6 @@
+ import { findAccount, verifyPassword } from './accounts';
+ import { auditLog } from './audit';
++import { isLocked, recordFailure, resetFailures } from './lockout';
+ 
+ export interface SignInRequest {
+   /** The client's IP address. */
+@@ -10,10 +11,13 @@ export type SignInResult = { ok: true; accountId: string } | { ok: false; messag
+ 
+ export async function signIn(email: string, password: string, request: SignInRequest): Promise<SignInResult> {
+   const account = await findAccount(email);
++  if (account && isLocked(account.id)) return { ok: false, message: 'Your account is temporarily locked. Try again later.' };
+   if (!account || !(await verifyPassword(account, password))) {
++    if (account) recordFailure(account.id);
+     auditLog.record({ type: 'SIGN_IN_FAILED', accountId: account?.id, at: new Date().toISOString() });
+     return { ok: false, message: 'Invalid email or password.' };
+   }
++  resetFailures(account.id);
+   auditLog.record({ type: 'SIGN_IN_SUCCEEDED', accountId: account.id, at: new Date().toISOString() });
+   return { ok: true, accountId: account.id };
+ }
