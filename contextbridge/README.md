@@ -129,3 +129,7 @@ forge install -e development --site <your-site>.atlassian.net --product jira
 - The check is a static comparison of text, amounts and exact strings. It points at likely gaps; it does not run code.
 - Up to 20 linked items are read per request, and the latest 100 history entries are used to date edits.
 - Rovo MCP and its external clients are in Preview on Atlassian's side.
+
+## License
+
+ContextBridge, its Agent Skill and the demo kit are released under the [MIT License](LICENSE).

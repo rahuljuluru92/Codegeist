@@ -1,6 +1,7 @@
 ---
 name: contextbridge
 description: Gets the business context behind a Jira work item from the ContextBridge MCP tools before you plan or write code, and checks your plan or git diff against it before you finish. Use when implementing, fixing or reviewing code for a Jira work item (a key such as PROJ-123 in the request, the branch name or recent commit messages), or when the user mentions acceptance criteria, Jira decisions or ContextBridge.
+license: MIT
 compatibility: Needs an agent connected to the ContextBridge MCP server, a Forge app on a Jira Cloud site, and git for the diff check. Written for Claude Code; any agent that reads Agent Skills can use it.
 ---
 

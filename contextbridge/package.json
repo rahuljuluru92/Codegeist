@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Gives AI coding agents the business context behind a Jira work item, and checks their plans and diffs against it. A Forge app with Rovo MCP tools.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
