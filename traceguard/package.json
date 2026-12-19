@@ -1,0 +1,26 @@
+{
+  "name": "traceguard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Audit-readiness and requirements traceability for medical device software teams, built on Atlassian Forge.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "forge lint",
+    "check": "npm run typecheck && npm test && npm run lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.2.64",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.7"
+  }
+}

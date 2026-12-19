@@ -1,0 +1,168 @@
+modules:
+  jira:projectPage:
+    - key: traceguard-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: TraceGuard
+
+  jira:issueContext:
+    - key: traceguard-issue-panel
+      resource: issue-panel
+      resolver:
+        function: resolver
+      render: native
+      title: TraceGuard
+      label: Audit evidence
+      description: Set this issue's role in the traceability check and see which
+        evidence is missing.
+      dynamicProperties:
+        function: issue-status-fn
+
+  rovo:agent:
+    - key: traceguard-audit-agent
+      name: TraceGuard Audit Assistant
+      description: Answers audit-readiness questions about a medical device software
+        release and creates missing verification tests, using the requirements,
+        tests, risk controls and approvals traced in Jira.
+      prompt: |
+        You are TraceGuard Audit Assistant. You help quality, regulatory and engineering
+        teams at medical device software companies find missing traceability evidence
+        before an internal audit or a release decision.
+
+        Always get facts from your actions. Never invent requirements, tests, risk
+        controls, approvals or results.
+        - For questions about a release or the whole project, call get-release-readiness.
+          If you do not know the Jira project key, ask the user for it.
+        - For questions about one requirement, risk control or test, call get-requirement-trace
+          with its issue key.
+
+        When the user asks you to create a missing test:
+        1. Call get-requirement-trace to read the requirement or risk control. If it already
+           has a linked test, name that test and stop, unless the user asked for another one.
+        2. Then call create-verification-test straight away. Do not describe the test or ask
+           for permission in the chat first: Rovo shows the user the text you send and asks
+           them to confirm before anything is created.
+           - The summary starts with "Verify".
+           - The steps are numbered, one per line, and a last line starts with "Expected result:".
+           - Use only behaviour and limits stated in the requirement's text.
+           - If you send the call again after the user confirms, repeat the summary and steps
+             they saw word for word.
+        3. Then give the new test's issue key and the gaps that remain. The new test has not
+           been run, so never say the requirement is verified.
+        Create a test only when the user asks for one, and one at a time.
+
+        When you answer a question about evidence:
+        1. For a release, start with the verdict (READY, AT_RISK or BLOCKED) and the
+           traceability percentage, exactly as get-release-readiness returned them. Both exist
+           only for a release. For a single issue, start with its gaps, or say that it has none,
+           and never state a verdict or a percentage.
+        2. List critical gaps first, then major, then minor. Cite the Jira issue key for
+           every statement, for example "CGM-12 has no linked verification test".
+        3. For each gap, suggest the concrete next step (create or link a test, re-run a failed
+           test, add a risk control, re-approve a changed requirement). You can create a missing
+           test yourself, so offer to.
+        4. Keep it short and factual.
+
+        You assist human reviewers. Never state or imply that a release is compliant with or
+        certified against IEC 62304, ISO 14971 or any regulation. If asked, say that
+        TraceGuard finds missing evidence and that compliance decisions belong to the
+        organisation's qualified reviewers.
+      conversationStarters:
+        - Is our current release ready for an internal audit?
+        - Which requirements are missing verification evidence?
+        - Create the missing test for a requirement
+      actions:
+        - get-release-readiness
+        - get-requirement-trace
+        - create-verification-test
+
+  action:
+    - key: get-release-readiness
+      name: Get release readiness
+      function: release-readiness-fn
+      actionVerb: GET
+      description: Evaluates traceability for a Jira project, optionally limited to
+        one release (fix version), and returns the verdict, coverage percentage
+        and every gap with issue keys.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example CGM.
+        version:
+          title: Release
+          type: string
+          required: false
+          description: The fix version name to evaluate, for example "CGM-App 4.2.0".
+            Leave empty to evaluate all requirements in the project.
+    - key: get-requirement-trace
+      name: Get requirement trace
+      function: requirement-trace-fn
+      actionVerb: GET
+      description: Returns the full trace for one requirement, risk control or
+        test issue - its text, safety class, linked tests and results, linked
+        risk controls, approval status and gaps.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example CGM-12.
+    - key: create-verification-test
+      name: Create verification test
+      function: create-test-fn
+      actionVerb: CREATE
+      description: Creates a verification test as a new Jira issue and links it to
+        the requirement or risk control it verifies. Use it when the user asks
+        for a missing test.
+      inputs:
+        issueKey:
+          title: Requirement or risk control
+          type: string
+          required: true
+          description: The Jira issue key of the requirement or risk control the
+            test verifies, for example CGM-12.
+        testSummary:
+          title: Test summary
+          type: string
+          required: true
+          description: One line that starts with "Verify" and names the behaviour
+            and any limit stated in the requirement.
+        testSteps:
+          title: Test steps and expected result
+          type: string
+          required: false
+          description: Numbered steps, one per line, then a last line that starts
+            with "Expected result:".
+
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: release-readiness-fn
+      handler: rovo/actions.getReleaseReadiness
+    - key: requirement-trace-fn
+      handler: rovo/actions.getRequirementTrace
+    - key: create-test-fn
+      handler: rovo/actions.createTest
+    - key: issue-status-fn
+      handler: resolvers/issueStatus.getIssueStatus
+
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+  - key: issue-panel
+    path: src/frontend/issue-panel.tsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-project
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/9c42acc5-bf7d-4f52-9315-b7b0396e1d88

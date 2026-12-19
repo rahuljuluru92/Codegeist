@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceGuard privacy policy</title>
+<meta name="claude:search" content="Privacy policy for TraceGuard, a Jira Cloud app that checks traceability evidence for medical device software releases. A plain black-on-white policy page explaining what Jira data the app reads and writes, that it keeps no storage of its own, and how Rovo and error logs are involved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b10);--ink:light-dark(#0b0b10,#ececf1);--muted:light-dark(#4a4a55,#a8a8b3);--rule:light-dark(#e3e3e8,#26262e);--link:light-dark(#00703c,#4cd99a);--code:light-dark(#f2f6f3,#16201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:56px 20px 72px}
+h1{font:500 clamp(32px,6vw,46px)/1.05 "Space Grotesk",Inter,system-ui,sans-serif;margin:0 0 12px}
+h2{font:500 21px/1.25 "Space Grotesk",Inter,system-ui,sans-serif;margin:36px 0 8px;padding-top:22px;border-top:1px solid var(--rule)}
+p,ul{margin:0 0 12px}ul{padding-inline-start:20px}li{margin-bottom:8px}
+.date{color:var(--muted);font-size:14px;margin-bottom:28px}
+.lead{font-size:18px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--link)}
+</style>
+</head>
+<body>
+<main>
+<h1>TraceGuard privacy policy</h1>
+<p class="date">Last updated: 16 December 2026</p>
+<p class="lead">TraceGuard is a Jira Cloud app built on Atlassian Forge. It checks whether a medical device software release has the traceability evidence an audit needs. This policy explains what data it uses and where that data stays.</p>
+
+<h2>Where TraceGuard runs</h2>
+<p>TraceGuard runs only on Atlassian's Forge platform. It sends no data to any server outside Atlassian, and its developer runs no servers or databases of their own. TraceGuard has no storage of its own: everything it records is saved in your Jira site as ordinary Jira data.</p>
+
+<h2>What TraceGuard reads</h2>
+<p>TraceGuard reads Jira data only when someone opens a work item, the TraceGuard page of a space or the TraceGuard Audit Assistant in Rovo, and always as that person, so Jira's permissions decide what it can see. It reads work items in the space being checked (their summary, description, labels, status, links, releases and TraceGuard approval record), and the space's releases, work types and link types.</p>
+
+<h2>What TraceGuard writes to your Jira site</h2>
+<p>TraceGuard writes only when someone asks it to, and always as that person:</p>
+<ul>
+<li><strong>Labels</strong> (<code>tg-requirement</code>, <code>tg-test</code>, <code>tg-risk-control</code>, <code>tg-test-failed</code>, <code>tg-class-a</code>, <code>tg-class-b</code>, <code>tg-class-c</code>) when someone sets a role, safety class or test result in the TraceGuard panel.</li>
+<li><strong>An approval record</strong> (the work item property <code>traceguard-approval</code>) when someone approves a requirement. It holds the approver's Atlassian account ID, the time, the requirement's safety class and a fingerprint of its text, and it is stored on the work item in your Jira site.</li>
+<li><strong>New work items and links:</strong> a verification test, after someone asks the TraceGuard Audit Assistant for one in Rovo and confirms it; and a fictional demo release with 30 work items labelled <code>tg-demo</code>, when someone clicks <strong>Load demo data</strong>.</li>
+</ul>
+
+<h2>Rovo</h2>
+<p>When someone uses the TraceGuard Audit Assistant, TraceGuard passes Jira data to Rovo so it can answer: work item keys and summaries, up to 3,000 characters of a work item's description, and the gaps TraceGuard found. Rovo is Atlassian's AI service and handles that data under Atlassian's own terms and policies.</p>
+
+<h2>Logs</h2>
+<p>When something fails, TraceGuard writes the error to its log on the Forge platform, where its developer can read it to fix the problem. These messages may contain work item keys and Jira's error text. Atlassian keeps Forge logs for a limited time.</p>
+
+<h2>What TraceGuard does not do</h2>
+<p>TraceGuard uses no cookies, tracking, analytics or advertising, and it does not sell or share data with anyone.</p>
+
+<h2>Removing TraceGuard's data</h2>
+<p>Uninstalling TraceGuard does not remove what it wrote, because that data belongs to your Jira site. Remove it with Jira's own tools. For example, search for <code>labels = tg-demo</code> to find the demo work items.</p>
+
+<h2>Contact</h2>
+<p>For questions about this policy, use the customer support contact shown on TraceGuard's installation page.</p>
+</main>
+</body>
+</html>
