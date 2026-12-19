@@ -29,7 +29,7 @@ An open [Agent Skill](skills/contextbridge/SKILL.md) tells coding agents when to
 
 ## Testing instructions for judges
 
-You need a Jira Cloud site **with Rovo**, where you are a site admin. Rovo is needed only for the MCP tools; the Jira panel works without it.
+You need a Jira Cloud site **with Rovo**, where you are a site admin. Rovo is needed only for the MCP tools; the Jira panel works without it. For the MCP part you also need Claude Code ([setup guide](https://code.claude.com/docs/en/setup)) or another MCP client.
 
 The code, the sample diffs and the demo kit are in the `contextbridge` folder of the public repository <https://github.com/rahuljuluru92/Codegeist>.
 
@@ -40,7 +40,7 @@ The code, the sample diffs and the demo kit are in the `contextbridge` folder of
 
 ### 2. Load the demo data
 
-1. In Jira, create a new space: **Spaces → Create space → Scrum** (team-managed is fine), named for example "ContextBridge Demo".
+1. In Jira, create a new space: **Spaces → Create space → Scrum** (team-managed is fine), named for example "ContextBridge Demo", with the key **CBD** so that the keys in these steps match yours.
 2. In the space, open the **ContextBridge** tab (it may be under **More**).
 3. Select **Load demo data**. ContextBridge creates five linked work items: an epic, the story "Lock accounts after repeated failed sign-ins", a spike, a bug and a blocking task. The story's own text is out of date in two places: two later decisions, in its comments, changed the lockout from 15 to 30 minutes and removed the "attempts remaining" message.
 
