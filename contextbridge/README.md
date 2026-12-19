@@ -16,6 +16,8 @@ Atlassian's own MCP server already reads Jira issues. ContextBridge adds two thi
 
 The same information is shown to people in Jira: a **ContextBridge** panel on every work item shows what an agent will see and can check a pasted plan or diff.
 
+An open [Agent Skill](skills/contextbridge/SKILL.md) tells coding agents when to call each tool: get the context before planning, check the diff before finishing, and record only the decisions the user confirms.
+
 ## How it works
 
 - Everything runs on Atlassian (Forge, Runs on Atlassian eligible). ContextBridge stores nothing and calls no outside service or AI model. The assembly and the check are deterministic code, covered by unit tests.
@@ -71,6 +73,20 @@ The code, the sample diffs and the demo kit are in the `contextbridge` folder of
 
    > Run ContextBridge check-implementation for CBD-2 with my current git diff.
 
+5. To try `record-decision`, create a task in the space that is not linked to the story, then ask Claude Code, using the task's key (CBD-6 here):
+
+   > Use ContextBridge to record on CBD-6 the decision: Store lockout state in Redis, not in memory. Reason: the service runs on several instances.
+
+   The decision appears on the task as a comment with a Jira decision, and `get-work-context` for the task now lists it as D-1.
+6. Optional: install the [ContextBridge skill](skills/contextbridge/SKILL.md), so that Claude Code follows this workflow without being told: it gets the context before planning, checks its diff before finishing and records only the decisions you confirm. For all your projects:
+
+   ```bash
+   mkdir -p ~/.claude/skills/contextbridge
+   curl -fsSL https://raw.githubusercontent.com/rahuljuluru92/Codegeist/main/contextbridge/skills/contextbridge/SKILL.md -o ~/.claude/skills/contextbridge/SKILL.md
+   ```
+
+   For one repository, save it as `.claude/skills/contextbridge/SKILL.md` in that repository instead. The skill uses the open [Agent Skills](https://agentskills.io/specification) format, so other agents that read skills can use it too.
+
 ### 5. The comparison from the video (optional)
 
 [`demo-kit/`](https://github.com/rahuljuluru92/Codegeist/tree/main/contextbridge/demo-kit) has a small sign-in service and hidden acceptance tests that encode what the team last decided. Run the same coding task twice, once with only the story text and once with ContextBridge, then score both runs. Its README has the steps.
@@ -106,6 +122,7 @@ forge install -e development --site <your-site>.atlassian.net --product jira
 | `src/resolvers/`, `src/frontend/` | The Jira project page and work item panel (UI Kit). |
 | `src/demo/` | The demo scenario and "Load demo data". |
 | `demo-kit/` | The sample repository, hidden acceptance tests and sample diffs for the comparison. |
+| `skills/contextbridge/` | The Agent Skill that tells coding agents when to call each tool. |
 
 ## Limits
 
